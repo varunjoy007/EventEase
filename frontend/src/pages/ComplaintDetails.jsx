@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { API_URL } from "../api";
 
 function ComplaintDetails() {
   const { id } = useParams();
@@ -17,7 +18,7 @@ function ComplaintDetails() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `http://localhost:5000/api/events/${id}`,
+          `${API_URL}/api/events/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -51,7 +52,7 @@ function ComplaintDetails() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/registrations/${id}`,
+       `${API_URL}/api/registrations/${id}`,
         {
           method: "POST",
           headers: {
@@ -239,7 +240,7 @@ function ComplaintDetails() {
                     src={
                       event.image.startsWith("http")
                         ? event.image
-                        : `http://localhost:5000${event.image}`
+                        : `${API_URL}${event.image}`
                     }
                     alt={event.title}
                     className="cc-detail-image"

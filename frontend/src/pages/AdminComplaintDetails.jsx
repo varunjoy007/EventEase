@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
+import { API_URL } from "../api";
 function AdminComplaintDetails() {
   const { id } = useParams();
 
@@ -21,7 +21,7 @@ function AdminComplaintDetails() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/registrations/event/${id}`,
+        `${API_URL}/api/registrations/event/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -58,7 +58,7 @@ function AdminComplaintDetails() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/registrations/attendance/${registrationId}`,
+       `${API_URL}/api/registrations/attendance/${registrationId}`,
         {
           method: "PUT",
           headers: {

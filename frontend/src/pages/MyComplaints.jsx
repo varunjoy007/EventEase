@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
+import { API_URL } from "../api";
 function MyComplaints() {
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,7 +19,7 @@ function MyComplaints() {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/registrations/my-events",
+       `${API_URL}/api/registrations/my-events`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

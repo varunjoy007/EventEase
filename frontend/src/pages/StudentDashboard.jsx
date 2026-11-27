@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../api";
 
 function StudentDashboard() {
   const [events, setEvents] = useState([]);
@@ -32,8 +33,8 @@ function StudentDashboard() {
 
         const [eventResponse, registrationResponse] =
           await Promise.all([
-            fetch("http://localhost:5000/api/events", { headers }),
-            fetch("http://localhost:5000/api/registrations/my-events", {
+            fetch(`${API_URL}/api/events`, { headers }),
+            fetch(`${API_URL}/api/registrations/my-events`, {
               headers,
             }),
           ]);
@@ -42,22 +43,22 @@ function StudentDashboard() {
         const registrationData = await registrationResponse.json();
 
         if (!eventResponse.ok) {
-          throw new Error(eventData.message || "Failed to load events");
+          throw new Error(
+            eventData.message || "Failed to load events"
+          );
         }
 
         if (!registrationResponse.ok) {
           throw new Error(
-            registrationData.message || "Failed to load registrations"
+            registrationData.message ||
+              "Failed to load registrations"
           );
         }
 
         setEvents(eventData.events || []);
-        setRegistrations(
-          registrationData.registrations || []
-        );
+        setRegistrations(registrationData.registrations || []);
       } catch (error) {
-        console.error("Dashboard error:", error);
-        setError(error.message || "Unable to connect to server");
+        setError(error.message);
       } finally {
         setLoading(false);
       }
@@ -67,249 +68,220 @@ function StudentDashboard() {
   }, []);
 
   const upcomingEvents = events.filter(
-    (event) =>
-      event.status === "Upcoming" &&
-      new Date(event.eventDate) >= new Date(new Date().toDateString())
+    (event) => event.status === "Upcoming"
   );
 
-  const attendedEvents = registrations.filter(
-    (registration) => registration.status === "Attended"
-  );
-
-  const registeredEvents = registrations.filter(
+  const registeredCount = registrations.filter(
     (registration) => registration.status === "Registered"
-  );
+  ).length;
 
-  const recentEvents = upcomingEvents.slice(0, 5);
+  const attendedCount = registrations.filter(
+    (registration) => registration.status === "Attended"
+  ).length;
 
   if (loading) {
     return (
-      <div className="cc-student-page">
-        <div className="cc-student-loading">
-          <div className="cc-student-spinner"></div>
-          <h2>Preparing your dashboard...</h2>
-          <p>Please wait while we load your events.</p>
+      <main className="cc-dashboard-page">
+        <div className="cc-dashboard-container">
+          <p>Loading dashboard...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <main className="cc-student-page">
-      <div className="cc-student-container">
+    <main className="cc-dashboard-page">
+      <div className="cc-dashboard-container">
 
-        <section className="cc-student-welcome">
-          <div className="cc-welcome-content">
-            <span className="cc-student-eyebrow">
+        <section className="cc-dashboard-welcome">
+          <div>
+            <span className="cc-dashboard-eyebrow">
               STUDENT PORTAL
             </span>
 
             <h1>
               Welcome back,
               <br />
-              <span>{user?.name || "Student"}!</span>
+              {user?.name || "Student"}!
             </h1>
 
             <p>
-              Discover exciting college events, explore new
-              opportunities and make your campus life memorable.
+              Discover exciting college events, explore new opportunities
+              and make your campus experience memorable.
             </p>
-
-            <div className="cc-welcome-actions">
-              <Link to="/submit" className="cc-student-primary-btn">
-                + Explore Events
-              </Link>
-
-              <Link to="/complaints" className="cc-student-outline-btn">
-                My Registered Events →
-              </Link>
-            </div>
           </div>
 
-          <div className="cc-welcome-art">
-            <div className="cc-welcome-circle"></div>
-            <div className="cc-welcome-emoji">🎉</div>
-
-            <div className="cc-welcome-floating">
-              <span>✨</span>
-              <div>
-                <strong>Discover. Participate.</strong>
-                <small>Make campus memories</small>
-              </div>
-            </div>
-          </div>
+          <Link to="/submit" className="cc-dashboard-primary-btn">
+            Explore Events
+          </Link>
         </section>
 
         {error && (
-          <div className="cc-student-error">
-            <span>⚠️</span>
+          <div className="cc-dashboard-error">
             {error}
           </div>
         )}
 
-        <section className="cc-student-stats-section">
-          <div className="cc-student-section-heading">
-            <div>
-              <span className="cc-student-eyebrow">
-                OVERVIEW
-              </span>
-              <h2>Your Event Statistics</h2>
-              <p>Keep track of your college event activities.</p>
-            </div>
+        <section className="cc-dashboard-stats">
+
+          <div className="cc-dashboard-stat-card">
+            <h3>Upcoming Events</h3>
+            <p>{upcomingEvents.length}</p>
           </div>
 
-          <div className="cc-student-stats-grid">
-            <div className="cc-student-stat-card cc-stat-total">
-              <div className="cc-stat-top">
-                <span>Available Events</span>
-                <div className="cc-stat-icon">📅</div>
-              </div>
-              <h3>{upcomingEvents.length}</h3>
-              <p>Upcoming college events</p>
-            </div>
-
-            <div className="cc-student-stat-card cc-stat-pending">
-              <div className="cc-stat-top">
-                <span>Registered</span>
-                <div className="cc-stat-icon">🎟️</div>
-              </div>
-              <h3>{registeredEvents.length}</h3>
-              <p>Events you're registered for</p>
-            </div>
-
-            <div className="cc-student-stat-card cc-stat-progress">
-              <div className="cc-stat-top">
-                <span>Attended</span>
-                <div className="cc-stat-icon">🎓</div>
-              </div>
-              <h3>{attendedEvents.length}</h3>
-              <p>Events you have attended</p>
-            </div>
-
-            <div className="cc-student-stat-card cc-stat-resolved">
-              <div className="cc-stat-top">
-                <span>Total Activities</span>
-                <div className="cc-stat-icon">✨</div>
-              </div>
-              <h3>{registrations.length}</h3>
-              <p>Your registration records</p>
-            </div>
+          <div className="cc-dashboard-stat-card">
+            <h3>My Registrations</h3>
+            <p>{registrations.length}</p>
           </div>
+
+          <div className="cc-dashboard-stat-card">
+            <h3>Registered</h3>
+            <p>{registeredCount}</p>
+          </div>
+
+          <div className="cc-dashboard-stat-card">
+            <h3>Attended</h3>
+            <p>{attendedCount}</p>
+          </div>
+
         </section>
 
-        <section className="cc-student-quick-actions">
-          <div className="cc-student-section-heading">
+        <section className="cc-dashboard-section">
+
+          <div className="cc-dashboard-section-heading">
             <div>
-              <span className="cc-student-eyebrow">
-                QUICK ACCESS
-              </span>
-              <h2>What would you like to do?</h2>
-            </div>
-          </div>
-
-          <div className="cc-quick-grid">
-            <Link to="/submit" className="cc-quick-card">
-              <div className="cc-quick-icon cc-quick-purple">
-                📅
-              </div>
-              <div>
-                <h3>Browse Events</h3>
-                <p>Discover and register for college events.</p>
-              </div>
-              <span className="cc-quick-arrow">→</span>
-            </Link>
-
-            <Link to="/complaints" className="cc-quick-card">
-              <div className="cc-quick-icon cc-quick-purple">
-                🎟️
-              </div>
-              <div>
-                <h3>My Registered Events</h3>
-                <p>View your event registration history.</p>
-              </div>
-              <span className="cc-quick-arrow">→</span>
-            </Link>
-          </div>
-        </section>
-
-        <section className="cc-student-recent-section">
-          <div className="cc-student-recent-header">
-            <div>
-              <span className="cc-student-eyebrow">
+              <span className="cc-dashboard-eyebrow">
                 DISCOVER
               </span>
-              <h2>Upcoming Events</h2>
-              <p>Explore the latest events happening on campus.</p>
-            </div>
 
-            {upcomingEvents.length > 0 && (
-              <Link to="/submit" className="cc-student-view-all">
-                View All →
-              </Link>
-            )}
-          </div>
+              <h2>Upcoming College Events</h2>
 
-          {recentEvents.length === 0 ? (
-            <div className="cc-student-empty">
-              <div className="cc-empty-icon">📅</div>
-              <h3>No upcoming events</h3>
               <p>
-                There are currently no upcoming events.
-                Please check again later.
+                Find events that match your interests.
               </p>
             </div>
+
+            <Link to="/submit">
+              View All Events →
+            </Link>
+          </div>
+
+          {upcomingEvents.length === 0 ? (
+
+            <div className="cc-dashboard-empty">
+              <h3>No upcoming events</h3>
+
+              <p>
+                Check back later for exciting college events.
+              </p>
+            </div>
+
           ) : (
-            <div className="cc-student-complaint-list">
-              {recentEvents.map((event) => (
-                <article
-                  className="cc-student-complaint"
+
+            <div className="cc-dashboard-event-grid">
+              {upcomingEvents.slice(0, 3).map((event) => (
+
+                <div
+                  className="cc-dashboard-event-card"
                   key={event._id}
                 >
-                  <div className="cc-complaint-main">
-                    <div className="cc-complaint-icon">
-                      🎉
-                    </div>
+                  <span className="cc-dashboard-event-category">
+                    {event.category}
+                  </span>
 
-                    <div className="cc-complaint-info">
-                      <h3>{event.title}</h3>
+                  <h3>{event.title}</h3>
 
-                      <p>
-                        {event.category}
-                        <span> • </span>
-                        {event.venue}
-                      </p>
+                  <p>{event.description}</p>
 
-                      <small>
-                        Date:{" "}
-                        {new Date(event.eventDate).toLocaleDateString()}
-                        {" • "}
-                        Time: {event.startTime}
-                      </small>
-                    </div>
-                  </div>
-
-                  <div className="cc-complaint-actions">
-                    <span className="cc-student-status cc-status-in-progress">
-                      Upcoming
+                  <div className="cc-dashboard-event-info">
+                    <span>
+                      📅{" "}
+                      {new Date(
+                        event.eventDate
+                      ).toLocaleDateString()}
                     </span>
 
-                    <Link
-                      to={`/complaints/${event._id}`}
-                      className="cc-student-view-btn"
-                    >
-                      View Details →
-                    </Link>
+                    <span>
+                      📍 {event.venue}
+                    </span>
                   </div>
-                </article>
+
+                  <Link to={`/complaints/${event._id}`}>
+                    View Event →
+                  </Link>
+                </div>
+
               ))}
             </div>
+
           )}
+
         </section>
 
-        <div className="cc-student-footer-note">
-          <span>💙</span>
-          Discover opportunities and make the most of your campus life.
-        </div>
+        <section className="cc-dashboard-section">
+
+          <div className="cc-dashboard-section-heading">
+            <div>
+              <span className="cc-dashboard-eyebrow">
+                YOUR ACTIVITY
+              </span>
+
+              <h2>My Recent Registrations</h2>
+            </div>
+
+            <Link to="/complaints">
+              View All →
+            </Link>
+          </div>
+
+          {registrations.length === 0 ? (
+
+            <div className="cc-dashboard-empty">
+              <h3>You haven't registered for any events yet</h3>
+
+              <p>
+                Explore upcoming events and register for your favourites.
+              </p>
+            </div>
+
+          ) : (
+
+            <div className="cc-dashboard-registration-list">
+              {registrations.slice(0, 3).map((registration) => (
+
+                <div
+                  className="cc-dashboard-registration-card"
+                  key={registration._id}
+                >
+                  <div>
+                    <h3>
+                      {registration.event?.title || "Event"}
+                    </h3>
+
+                    <p>
+                      {registration.event?.category || ""}
+                    </p>
+                  </div>
+
+                  <span>
+                    {registration.status}
+                  </span>
+
+                  {registration.event?._id && (
+                    <Link
+                      to={`/complaints/${registration.event._id}`}
+                    >
+                      View Event →
+                    </Link>
+                  )}
+                </div>
+
+              ))}
+            </div>
+
+          )}
+
+        </section>
 
       </div>
     </main>

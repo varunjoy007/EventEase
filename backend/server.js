@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -5,107 +6,58 @@ const path = require("path");
 
 require("dotenv").config();
 
-
-// ==========================================
-// IMPORT ROUTES
-// ==========================================
-
 const authRoutes = require("./routes/authRoutes");
 const complaintRoutes = require("./routes/complaintRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const registrationRoutes = require("./routes/registrationRoutes");
 
-// ==========================================
-// CREATE EXPRESS APP
-// ==========================================
-
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
 
-// ==========================================
-// MIDDLEWARE
-// ==========================================
-
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+  })
+);
 
 app.use(express.json());
 
-
-// ==========================================
-// SERVE UPLOADED IMAGES
-// ==========================================
-
 app.use(
   "/uploads",
-  express.static(
-    path.join(__dirname, "uploads")
-  )
+  express.static(path.join(__dirname, "uploads"))
 );
 
-
-// ==========================================
-// API ROUTES
-// ==========================================
-
-app.use(
-  "/api/auth",
-  authRoutes
-);
-
-app.use(
-  "/api/complaints",
-  complaintRoutes
-);
-app.use(
-  "/api/events",
-  eventRoutes
-);
-app.use(
-  "/api/registrations",
-  registrationRoutes
-);
-// ==========================================
-// HOME ROUTE
-// ==========================================
+app.use("/api/auth", authRoutes);
+app.use("/api/complaints", complaintRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api/registrations", registrationRoutes);
 
 app.get("/", (req, res) => {
-  res.send(
-    "CampusCare Backend is running!"
-  );
+  res.send("EventEase Backend is running!");
 });
-
-
-// ==========================================
-// CONNECT TO MONGODB
-// ==========================================
 
 mongoose
   .connect(process.env.MONGO_URI)
-
   .then(() => {
+    console.log("MongoDB connected successfully!");
 
-    console.log(
-      "MongoDB connected successfully!"
-    );
-
-    const PORT =
-      process.env.PORT || 5000;
+    const PORT = process.env.PORT || 5000;
 
     app.listen(PORT, () => {
-
-      console.log(
-        `Server running on http://localhost:${PORT}`
-      );
-
+      console.log(`EventEase server running on port ${PORT}`);
     });
-
   })
-
   .catch((error) => {
-
-    console.error(
-      "MongoDB connection failed:",
-      error.message
-    );
-
+    console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
   });

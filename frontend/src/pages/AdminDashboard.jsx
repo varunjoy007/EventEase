@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../api";
 
 function AdminDashboard() {
   const [events, setEvents] = useState([]);
@@ -16,7 +17,7 @@ function AdminDashboard() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:5000/api/events",
+          `${API_URL}/api/events`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -35,7 +36,7 @@ function AdminDashboard() {
         const countResults = await Promise.all(
           (data.events || []).map(async (event) => {
             const registrationResponse = await fetch(
-              `http://localhost:5000/api/registrations/event/${event._id}`,
+              `${API_URL}/api/registrations/event/${event._id}`,
               {
                 headers: {
                   Authorization: `Bearer ${token}`,
@@ -89,7 +90,7 @@ function AdminDashboard() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/events/${eventId}`,
+        `${API_URL}/api/events/${eventId}`,
         {
           method: "DELETE",
           headers: {

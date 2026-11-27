@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
+import { API_URL } from "../api";
 function SubmitComplaint() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +30,7 @@ function SubmitComplaint() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/events",
+          `${API_URL}/api/events`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

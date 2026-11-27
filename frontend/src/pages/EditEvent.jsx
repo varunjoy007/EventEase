@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-
+import { API_URL } from "../api";
 function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ function EditEvent() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `http://localhost:5000/api/events/${id}`,
+          `${API_URL}/api/events/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -84,9 +84,9 @@ function EditEvent() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        `http://localhost:5000/api/events/${id}`,
-        {
+     const response = await fetch(
+  `${API_URL}/api/events/${id}`,
+  {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
